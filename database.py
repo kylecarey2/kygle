@@ -6,6 +6,16 @@ class Database:
         self.connection = sqlite3.connect(db_path, check_same_thread=False) #check_same_thread for FastAPI
         self.connection.row_factory = sqlite3.Row
 
+    def get_total_docs(self):
+        cur = self.connection.cursor()
+        cur.execute("SELECT COUNT(*) FROM Documents")
+        return cur.fetchone()[0]
+
+    def get_avg_doc_length(self):
+        cur = self.connection.cursor()
+        cur.execute("SELECT AVG(doc_length) FROM Documents")
+        return cur.fetchone()[0] or 0
+
     def fetch_postings(self, term: str):
         cursor = self.connection.cursor()
 
