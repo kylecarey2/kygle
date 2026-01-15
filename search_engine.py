@@ -2,6 +2,7 @@ from text_processor import TextProcessor
 from database import Database
 import math
 from collections import defaultdict
+from functools import lru_cache
 
 class SearchEngine:
     def __init__(self):
@@ -13,6 +14,37 @@ class SearchEngine:
         self.avg_document_length = self.db.get_avg_doc_length()
         self.k = 1.20
         self.b = 0.75
+
+    def calculate_url_score(self, url: str):
+        if not url:
+            return 0.0
+        
+        url = url.replace("https://", "")
+
+        slash_count = url.count('/')
+        length_penalty = len(url) * 0.01
+
+        depth_score = 5.0 / (5.0 + slash_count)
+
+        return depth_score - length_penalty
+    
+    def calculate_title_score(self, title: str, query: list[str]):
+        if not title:
+            return 0.0
+        
+        title = title.lower()
+
+        matches = 0
+        for token in query:
+            if token in title:
+                matches += 1
+
+        if matches == len(query):
+            return 2.0
+        elif matches > 0:
+            return 0.5 * matches
+        
+        return 0.0
 
     def search(self, query: str):
         # Tokenize
@@ -74,6 +106,16 @@ class SearchEngine:
                 scores[doc_id] += idf * (numerator / denominator)
 
         
+        for doc_id, bm25_score in scores.items():
+            doc = documents[doc_id]
+
+            url_boost = self.calculate_url_score(doc['url'])
+            title_boost = self.calculate_title_score(doc['title'], tokens)
+
+            new_score = (bm25_score * 1.0) + (title_boost * 1.5) + (url_boost * 0.5)
+
+            scores[doc_id] = new_score
+
         ranked_documents = sorted(scores.items(), key=lambda x: x[1], reverse=True)
 
         results = [None] * len(all_doc_ids)
@@ -86,6 +128,4 @@ class SearchEngine:
                 "score": score
             }
 
-        # results = [value for _, value in documents.items()]
         return results
-
