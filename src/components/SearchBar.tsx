@@ -33,18 +33,18 @@ function SearchBar({ callback }: SearchBarProps) {
       onSubmit={handleSubmit}
       className="flex flex-col justify-center gap-3"
     >
-      <div className="flex h-14">
+      <div className="flex h-12 sm:h-14 gap-0">
         <input
           onInput={(e: React.ChangeEvent<HTMLInputElement>) =>
             setQuery(e.target.value)
           }
           type="text"
           placeholder={`Search${dots}`}
-          className="w-full h-full px-3 border-2 border-gray-500 text-white"
+          className="w-full h-full px-3 sm:px-4 text-sm sm:text-base border-2 border-gray-500 text-white focus:outline-none focus:border-gray-400"
         />
         <button
           type="submit"
-          className=" text-white border-gray-500 w-14 border-2 border-l-0 px-2 md:px-3 py-0 md:py-1 cursor-pointer"
+          className="text-white border-gray-500 w-12 sm:w-14 border-2 border-l-0 px-2 py-0 cursor-pointer text-sm sm:text-base font-semibold"
         >
           GO
         </button>

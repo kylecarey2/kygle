@@ -16,9 +16,9 @@ function HeaderSearch({ callback, q }: SearchBarProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col justify-center gap-3"
+      className="flex flex-col justify-center w-full"
     >
-      <div className="flex">
+      <div className="flex w-full h-10">
         <input
           onInput={(e: React.ChangeEvent<HTMLInputElement>) =>
             setQuery(e.target.value)
@@ -26,11 +26,11 @@ function HeaderSearch({ callback, q }: SearchBarProps) {
           type="text"
           placeholder="Search..."
           value={query}
-          className="w-full h-auto px-3 border-2 border-gray-500 text-white"
+          className="flex-1 h-auto px-3 border-2 border-gray-500 text-white focus:outline-none focus:border-gray-400"
         />
         <button
           type="submit"
-          className=" text-white border-gray-500 w-14 border-2 border-l-0 px-2 md:px-3 py-0 md:py-1 cursor-pointer"
+          className="text-white border-gray-500 w-14 border-2 border-l-0 px-2 md:px-3 py-0 md:py-1 cursor-pointer text-sm sm:text-base font-semibold"
         >
           GO
         </button>

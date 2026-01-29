@@ -16,7 +16,7 @@ function Pagination({ totalPages, updatePage }: PaginationProps) {
     setCurrentPage(newPage);
     setLeftAllowed(newPage - 1 > 0);
     setRightAllowed(newPage < totalPages);
-
+    window.scrollTo(0, 0);
     updatePage(newPage);
   };
 
@@ -47,7 +47,9 @@ function Pagination({ totalPages, updatePage }: PaginationProps) {
           &gt;
         </button>
       ) : (
-        <p className="text-2xl ml-4 text-gray-500 cursor-not-allowed">&gt;</p>
+        <button className="text-2xl ml-4 text-gray-500 cursor-not-allowed">
+          &gt;
+        </button>
       )}
     </div>
   );

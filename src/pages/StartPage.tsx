@@ -15,9 +15,9 @@ function App() {
 
   return (
     <>
-      <div className="flex-1 flex items-center justify-center bg-gray-900">
-        <div className="w-2xl flex-col justify-center text-center p-6 mb-10">
-          <h1 className="mb-4 text-9xl font-extrabold text-white">KYGLE</h1>
+      <div className="flex-1 flex sm:items-center justify-center bg-gray-900 px-4 py-8 sm:py-0">
+        <div className="w-full max-w-2xl justify-center text-center">
+          <h1 className="mb-4 text-7xl sm:text-9xl overflow-hidden font-extrabold text-white">KYGLE</h1>
           <SearchBar callback={(query: string) => handleSearch(query)} />
         </div>
       </div>

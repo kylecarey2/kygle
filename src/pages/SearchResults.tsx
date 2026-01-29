@@ -17,7 +17,7 @@ function SearchResults() {
   const [totalDocs, setTotalDocs] = useState(0);
 
   const [searchParams] = useSearchParams();
-  const query = searchParams.get("query");
+  const query = searchParams.get("query") ?? "";
 
   // Pagination stuff
   const [showResults, setShowResults] = useState([]);
@@ -76,19 +76,26 @@ function SearchResults() {
   return (
     <>
       <div className="flex-1 flex flex-col bg-gray-900 text-white">
-        <div className="p-4 mb-4 flex flex-row items-center justify-between border-b-2 border-gray-500">
-          <div className="ml-20 flex flex-row items-center">
-            <a className="text-white" href="/">
+        <h1 className="text-white text-4xl font-extrabold text-center mt-4 block sm:hidden">
+          <a href="/">KYGLE</a>
+        </h1>
+        <div className="py-2 sm:py-4 px-4 mb-4 sticky top-0 bg-gray-900 flex flex-row items-center justify-center md:justify-between border-b-2 border-gray-500">
+          <div className="md:ml-20 flex flex-row items-center overflow-hidden">
+            <a className="text-white hidden sm:block" href="/">
               KYGLE
             </a>
-            <div className="w-xl ml-6 p-2 ">
+            <div className="w-sm md:w-xl sm:ml-6 p-2">
               <HeaderSearch
                 callback={(query: string) => handleSearch(query)}
-                q={query!}
+                q={query}
               />
             </div>
           </div>
-          <a className="mr-24" href="https://kylecarey.com" target="_blank">
+          <a
+            className="mr-24 hidden lg:block"
+            href="https://kylecarey.com"
+            target="_blank"
+          >
             KC
           </a>
         </div>
@@ -97,21 +104,29 @@ function SearchResults() {
             <Loader />
           </div>
         ) : (
-          <div className="flex flex-row pt-1 px-24">
-            <div className="min-w-3xl">
+          <div className="flex flex-row pt-1 px-4 sm:px-12 md:px-24 gap-4 overflow-hidden">
+            <div className="flex-1 min-w-0">
               {results.length ? (
                 <>
-                  <p className="mb-1">{results.length} total results</p>
-                  {showResults.map((result) => (
-                    <ResultCard result={result} />
+                  <p className="mb-1 text-center sm:text-left">
+                    {results.length} total results
+                  </p>
+                  {showResults.map((result, index) => (
+                    <ResultCard key={index} result={result} />
                   ))}
+                  <div className="block xl:hidden">
+                    <Pagination
+                      totalPages={totalPages}
+                      updatePage={(page: number) => updateShownResults(page)}
+                    />
+                  </div>
                 </>
               ) : (
-                <p>No results found</p>
+                <p className="text-center xl:text-left">No results found</p>
               )}
             </div>
-            <div className="w-full h-auto hidden lg:block">
-              <div className="ml-auto mr-auto w-50 min-w-fit p-6 border-2 border-gray-500">
+            <div className="w-80 h-auto hidden xl:block shrink-0">
+              <div className="p-6 border-2 border-gray-500">
                 <h1 className="text-xl font-extrabold text-center mb-2">
                   Stats for Nerds
                 </h1>
@@ -127,7 +142,14 @@ function SearchResults() {
           </div>
         )}
       </div>
-      {isLoading && <Footer />}
+      <Footer />
+
+      {/* <div className="sticky bottom-0 flex justify-end">
+        <Pagination
+          totalPages={totalPages}
+          updatePage={(page: number) => updateShownResults(page)}
+        />
+      </div> */}
     </>
   );
 }
