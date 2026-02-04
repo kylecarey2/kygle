@@ -2,11 +2,11 @@ from text_processor import TextProcessor
 from database import Database
 import math
 from collections import defaultdict
-from functools import lru_cache
+# from functools import lru_cache
 
 class SearchEngine:
     def __init__(self):
-        self.db = Database("./database.db")
+        self.db = Database("./tmp.db")
         self.processor = TextProcessor()
         
         # BM25 constants
@@ -45,7 +45,7 @@ class SearchEngine:
             return 0.5 * matches
         
         return 0.0
-
+    
     def search(self, query: str):
         # Tokenize
         tokens = self.processor.tokenize(query)

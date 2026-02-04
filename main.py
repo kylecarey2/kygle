@@ -2,6 +2,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from search_engine import SearchEngine
 from pydantic import BaseModel
+from time import perf_counter
+from text_processor import TextProcessor
 
 app = FastAPI()
 
@@ -16,6 +18,8 @@ app.add_middleware(
 engine = SearchEngine()
 
 class SearchResponse(BaseModel):
+    elapsed_time: float
+    total_docs: int
     count: int
     results: list
 
@@ -25,8 +29,12 @@ def read_root():
 
 @app.get("/search", response_model=SearchResponse)
 def search_endpoint(query: str):
+    start = perf_counter()
     results = engine.search(query)
+    end = perf_counter()
     return {
+        "elapsed_time": end - start,
+        "total_docs": engine.number_documents,
         "count": len(results),
         "results": results
     }
