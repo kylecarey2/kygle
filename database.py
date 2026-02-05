@@ -52,7 +52,7 @@ class Database:
 
         placeholders = ','.join('?' * len(doc_ids)) # creates a dynamic amount of placeholders based off of doc_ids length
         cursor = self.connection.cursor()
-        cursor.execute(f"SELECT doc_id, url, title, doc_length FROM Documents WHERE doc_id IN ({placeholders})", doc_ids)
+        cursor.execute(f"SELECT doc_id, url, title, doc_length, pagerank FROM Documents WHERE doc_id IN ({placeholders})", doc_ids)
 
         # Return a dictionary instead of list
         return {document['doc_id']: dict(document) for document in cursor.fetchall()}
