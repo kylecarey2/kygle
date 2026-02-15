@@ -1,189 +1,185 @@
-from text_processor import TextProcessor
-from database import Database
 import math
 from collections import defaultdict
-# from functools import lru_cache
+from database import Database
+from text_processor import TextProcessor
 
 class SearchEngine:
     def __init__(self):
-        self.db = Database("./pr.db")
+        self.db = Database("./database.db")
         self.processor = TextProcessor()
         
         # BM25 constants
-        self.number_documents = self.db.get_total_docs()
-        self.avg_document_length = self.db.get_avg_doc_length()
+        self.number_documents = self.db.total_docs
         self.k = 1.20
         self.b = 0.75
 
-    def calculate_url_score(self, url: str):
+    def calculate_url_score(self, url: str, query_tokens: set):
         if not url:
             return 0.0
         
-        clean_url = url.replace("https://", "")
-
-        slash_count = clean_url.count('/')
-        length_penalty = len(clean_url) * 0.01
-
-        depth_score = 5.0 / (5.0 + slash_count)
-        return depth_score - length_penalty
+        # Clean url
+        clean = url.replace("https://", "").replace("http://", "").replace("www.", "")
+        
+        # Depth penalty
+        slash_count = clean.count('/')
+        length_penalty = len(clean) * 0.01
+        base_score = (5.0 / (5.0 + slash_count)) - length_penalty
+        
+        # Domain matching
+        domain_section = clean.split('/')[0]
+        core_domain = domain_section.split('.')[0].lower()
+        
+        match_bonus = 0.0
+        
+        # Check if the domain name itself is part of the user's search
+        if core_domain in query_tokens:
+            if slash_count == 0 or (slash_count == 1 and clean.endswith('/')):
+                match_bonus = 50.0  # top level domain
+            elif slash_count == 1:
+                match_bonus = 10.0  # page off top level
+            else:
+                match_bonus = 2.0
+        
+        return base_score + match_bonus
     
-    def calculate_title_score(self, title_tokens: list[str], query: set[str]):
-        if not title_tokens:
+    def calculate_title_score(self, title: str, query_tokens: set):
+        if not title:
+            return 0.0
+        
+        t_tokens = self.processor.tokenize(title)
+        if not t_tokens:
             return 0.0
 
-        matches = 0
-        for token in title_tokens:
-            if token in query:
-                matches += 1
+        matches = sum(1 for t in t_tokens if t in query_tokens)
+        return matches / len(t_tokens) if matches else 0.0
 
-        if matches:
-            return matches / len(title_tokens)
-        
-        return 0.0
-    
     def search(self, query: str):
-        # Tokenize
+        # Tokenize Query
         tokens_list = self.processor.tokenize(query)
         if not tokens_list:
             return []
         
-        tokens = set(tokens_list)
+        tokens_set = set(tokens_list)
 
-        # Fetch postings for all terms
-        term_postings = {}
-        all_doc_ids = set()
+        # Convert tokens to ids
+        term_map = self.db.get_term_ids(tokens_list)
+        valid_tokens = [t for t in tokens_list if t in term_map]
+        valid_term_ids = [term_map[t] for t in valid_tokens]
+        
+        if not valid_term_ids: return []
 
-        for i, token in enumerate(tokens_list):
-            postings = self.db.fetch_postings(token)
-            term_postings[token] = postings
+        # Get candidate urls
+        candidate_ids = self.db.get_intersection_candidates(valid_term_ids, limit=5000)
+        if not candidate_ids:
+            return []
 
-            # Set doc_ids or perform intersection
-            ids = {p['doc_id'] for p in postings}
+        # Batch Fetch Data
+        doc_meta, doc_term_freqs = self.db.fetch_candidate_data(candidate_ids, valid_term_ids)
 
-            if i == 0:
-                all_doc_ids = ids
-            else:
-                all_doc_ids.intersection_update(ids)
-
-            # No intersecting documents
-            if not all_doc_ids:
-                return []
-
-        # Fetch documents
-        documents = self.db.fetch_documents(list(all_doc_ids))
-
-        # BM25
-        scores = defaultdict(float) # doc_id -> score
-        metadata_scores = {}
-
-        # Track max values
-        max_vals = {
-            'bm25': 0.0,
-            'url': 0.0,
-            'title': 0.0,
-            'pr': 0.0
-        }
-
-        # Pre calculate idfs
+        # Pre-calculate IDF
         idfs = {}
-        for token in tokens_list:
-            doc_freq = len(term_postings.get(token, []))
+        for token in valid_tokens:
+            tid = term_map[token]
+            doc_freq = self.db.get_global_doc_freq(tid)
             if doc_freq > 0:
-                idfs[token] = math.log(1 + (self.number_documents - doc_freq + 0.5) / (doc_freq + 0.5))
+                idfs[token] = math.log(1 + (self.db.total_docs - doc_freq + 0.5) / (doc_freq + 0.5))
             else:
                 idfs[token] = 0
 
-        # BM25 scoring calculation
-        for token in tokens_list:
-            # Skip if no intersection
-            idf = idfs[token]
-            if idf == 0: 
-                continue
+        # Score BM25, url, pagerank
+        candidates = []
+        
+        # Track max values for normalization (Pass 1)
+        max_bm25 = 0.0
+        max_pr = 0.0
+        max_url = 0.0
+
+        for doc_id in candidate_ids:
+            meta = doc_meta.get(doc_id)
+            if not meta: continue
             
-            relevant_postings = [p for p in term_postings[token] if p['doc_id'] in all_doc_ids]
+            # BM25 Calculation
+            bm25_score = 0.0
+            doc_len = meta['len']
+            
+            for token in valid_tokens:
+                term_id = term_map[token]
+                tf = doc_term_freqs.get(doc_id, {}).get(term_id, 0)
+                if tf == 0: continue
 
-            for p in relevant_postings:
-                doc_id = p['doc_id']
-                term_frequency = p['frequency']
-                document_length = documents[doc_id]['doc_length']
-                url_str = documents[doc_id]['url']
+                # URL Keyword Boost
+                if token in meta['url'].lower():
+                    bm25_score += 20 - math.log(len(meta['url']) * 5)
 
-                # Encourage results included in url
-                url_lower = url_str.lower()
-                if token in url_lower:
-                    scores[doc_id] += 20 - math.log(len(documents[doc_id]['url']) * 5)
+                idf = idfs[token]
+                numerator = tf * (self.k + 1)
+                denominator = (tf + self.k) * (1 - self.b + (self.b * (doc_len / self.db.avg_dl)))
+                bm25_score += idf * (numerator / denominator)
 
-                # BM25 formula
-                numerator = term_frequency * (self.k + 1)
-                denominator = (term_frequency + self.k) * (1 - self.b + (self.b * (document_length / self.avg_document_length)))
-
-                scores[doc_id] += idf * (numerator / denominator)
-
-
-        for doc_id in all_doc_ids:
-            doc = documents[doc_id]
-            bm25 = scores[doc_id]
-
-            # Update Max BM25
-            if bm25 > max_vals['bm25']:
-                max_vals['bm25'] = bm25
+            # PageRank Calculation
+            pr_val = meta.get('pr') or 0.0000001
+            log_pr = math.log(pr_val * 100000)
 
             # URL Score
-            u_score = self.calculate_url_score(doc['url'])
-            if u_score > max_vals['url']:
-                max_vals['url'] = u_score
+            url_score = self.calculate_url_score(meta['url'], tokens_set)
 
-            # Title Score
-            t_tokens = self.processor.tokenize(doc['title'].lower())
-            t_score = self.calculate_title_score(t_tokens, tokens)
-            if t_score > max_vals['title']:
-                max_vals['title'] = t_score
+            # Update Maxes
+            if bm25_score > max_bm25: max_bm25 = bm25_score
+            if log_pr > max_pr: max_pr = log_pr
+            if url_score > max_url: max_url = url_score
 
-            # PageRank
-            pr_val = doc.get('pagerank', 0.0000001) or 0.0000001
-            log_pr = math.log(pr_val * 100000)
-            if log_pr > max_vals['pr']:
-                max_vals['pr'] = log_pr
+            # Store for Pass 2
+            candidates.append({
+                'id': doc_id,
+                'bm25': bm25_score,
+                'pr': log_pr,
+                'url_score': url_score,
+                'meta': meta
+            })
 
-            # Store these for later use
-            metadata_scores[doc_id] = {
-                'url': u_score,
-                'title': t_score,
-                'pr': log_pr
-            }
-
-
-        final_results = []
-        
         # Avoid division by zero
-        max_bm25 = max_vals['bm25'] if max_vals['bm25'] > 0 else 1
-        max_pr = max_vals['pr'] if max_vals['pr'] > 0 else 1
-        max_url = max_vals['url'] if max_vals['url'] > 0 else 1
-        max_title = max_vals['title'] if max_vals['title'] > 0 else 1
+        max_bm25 = max_bm25 if max_bm25 > 0 else 1
+        max_pr = max_pr if max_pr > 0 else 1
+        max_url = max_url if max_url > 0 else 1
 
-        for doc_id in all_doc_ids:
-            meta = metadata_scores[doc_id]
-            raw_bm25 = scores[doc_id]
+        # Sort to find rough top 500 (without title scoring taken into account)
+        for c in candidates:
+            c['rough_score'] = (c['bm25']/max_bm25 * 0.55) + (c['pr']/max_pr * 0.25) + (c['url_score']/max_url * 0.2)
+        
+        candidates.sort(key=lambda x: x['rough_score'], reverse=True)
+        top_candidates = candidates[:500] 
 
-            s1 = raw_bm25 / max_bm25
-            s2 = meta['pr'] / max_pr
-            s3 = meta['url'] / max_url
-            s4 = meta['title'] / max_title
+        # Include title scoring now
+        final_results = []
+        max_title = 0.0
 
-            final_score = (s1 * 0.6 + s2 * 0.3 + s3 * 0.075 + s4 * 0.1) / 4
+        # Calculate Title Scores
+        for c in top_candidates:
+            t_score = self.calculate_title_score(c['meta']['title'], tokens_set)
+            c['title_score'] = t_score
+            if t_score > max_title: max_title = t_score
+
+        max_title = max_title if max_title > 0 else 1
+
+        # Final ranking
+        for c in top_candidates:
+            s1 = c['bm25'] / max_bm25
+            s2 = c['pr'] / max_pr
+            s3 = c['url_score'] / max_url
+            s4 = c['title_score'] / max_title
+
+            final_score = (s1 * 0.65 + s2 * 0.3 + s3 * 0.15 + s4 * 0.1) / 4
             
             final_results.append({
-                "ranking": 0, # Placeholder, set by index later
-                "url": documents[doc_id]['url'],
-                "title": documents[doc_id]['title'],
+                "url": c['meta']['url'],
+                "title": c['meta']['title'],
                 "score": final_score
             })
 
-        
-
+        # Final sort
         final_results.sort(key=lambda x: x['score'], reverse=True)
-
+        
         for i, res in enumerate(final_results):
-            res['ranking'] = i
+            res['ranking'] = i + 1
 
         return final_results

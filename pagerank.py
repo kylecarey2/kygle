@@ -1,6 +1,6 @@
 import sqlite3
 
-DB_PATH = './pr.db'
+DB_PATH = './database.db'
 ITERATIONS = 15
 ALPHA = .15
 
@@ -68,4 +68,6 @@ def calculate():
     print("Pagerank completed")
 
 if __name__ == '__main__':
+    print('Starting PageRank calculation')
     calculate()
+    print('PageRank done')
