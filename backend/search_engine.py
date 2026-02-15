@@ -2,6 +2,7 @@ import math
 from collections import defaultdict
 from database import Database
 from text_processor import TextProcessor
+import config
 
 class SearchEngine:
     def __init__(self):
@@ -10,8 +11,8 @@ class SearchEngine:
         
         # BM25 constants
         self.number_documents = self.db.total_docs
-        self.k = 1.20
-        self.b = 0.75
+        self.k = config.BM25_K
+        self.b = config.BM25_B
 
     def calculate_url_score(self, url: str, query_tokens: set):
         if not url:
@@ -23,7 +24,7 @@ class SearchEngine:
         # Depth penalty
         slash_count = clean.count('/')
         length_penalty = len(clean) * 0.01
-        base_score = (5.0 / (5.0 + slash_count)) - length_penalty
+        base_score = (config.URL_KEYWORD_BOOST_LEN_FACTOR / (config.URL_KEYWORD_BOOST_LEN_FACTOR + slash_count)) - length_penalty
         
         # Domain matching
         domain_section = clean.split('/')[0]
@@ -69,7 +70,7 @@ class SearchEngine:
         if not valid_term_ids: return []
 
         # Get candidate urls
-        candidate_ids = self.db.get_intersection_candidates(valid_term_ids, limit=5000)
+        candidate_ids = self.db.get_intersection_candidates(valid_term_ids, limit=config.INTERSECTION_CANDIDATES_LIMIT)
         if not candidate_ids:
             return []
 
@@ -109,7 +110,7 @@ class SearchEngine:
 
                 # URL Keyword Boost
                 if token in meta['url'].lower():
-                    bm25_score += 20 - math.log(len(meta['url']) * 5)
+                    bm25_score += config.URL_KEYWORD_BOOST_BASE - math.log(len(meta['url']) * 5)
 
                 idf = idfs[token]
                 numerator = tf * (self.k + 1)
@@ -118,7 +119,7 @@ class SearchEngine:
 
             # PageRank Calculation
             pr_val = meta.get('pr') or 0.0000001
-            log_pr = math.log(pr_val * 100000)
+            log_pr = math.log(pr_val * config.PAGERANK_LOG_SCALE_FACTOR)
 
             # URL Score
             url_score = self.calculate_url_score(meta['url'], tokens_set)
@@ -147,7 +148,7 @@ class SearchEngine:
             c['rough_score'] = (c['bm25']/max_bm25 * 0.55) + (c['pr']/max_pr * 0.25) + (c['url_score']/max_url * 0.2)
         
         candidates.sort(key=lambda x: x['rough_score'], reverse=True)
-        top_candidates = candidates[:500] 
+        top_candidates = candidates[:config.ROUGH_TOP_CANDIDATES_FOR_TITLE_SCORING] 
 
         # Include title scoring now
         final_results = []
@@ -168,7 +169,7 @@ class SearchEngine:
             s3 = c['url_score'] / max_url
             s4 = c['title_score'] / max_title
 
-            final_score = (s1 * 0.65 + s2 * 0.3 + s3 * 0.15 + s4 * 0.1) / 4
+            final_score = (s1 * config.WEIGHT_BM25 + s2 * config.WEIGHT_PAGERANK + s3 * config.WEIGHT_URL_SCORE + s4 * config.WEIGHT_TITLE_SCORE) / (config.WEIGHT_BM25 + config.WEIGHT_PAGERANK + config.WEIGHT_URL_SCORE + config.WEIGHT_TITLE_SCORE)
             
             final_results.append({
                 "url": c['meta']['url'],

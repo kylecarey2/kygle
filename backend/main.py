@@ -10,8 +10,8 @@ app = FastAPI()
 # Middleware for React
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["GET"],
     allow_headers=["*"]
 )
 
