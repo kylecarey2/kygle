@@ -21,7 +21,7 @@ function ResultCard({ result }: ResultCardProps) {
   }
 
   return (
-    <a className="block rounded" href={result.url} target="_blank">
+    <a className="block rounded" href={result.url} target="_blank" rel="noopener noreferrer">
       <div className="flex mb-4 flex-row hover:bg-black/15 min-w-0 min-h-18 p-4">
         <h1 className="text-2xl">{formattedResult}.</h1>
         <div className="ml-4 min-w-0">
