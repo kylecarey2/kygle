@@ -7,8 +7,7 @@ function Footer() {
       <div className="flex flex-row gap-6">
         <a
           className="underline"
-          href="https://kylecarey.com/blog"
-          target="_blank"
+          href="/about"
         >
           About
         </a>

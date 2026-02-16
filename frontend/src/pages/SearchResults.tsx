@@ -15,6 +15,7 @@ function SearchResults() {
   const [queryTime, setQueryTime] = useState(0);
   const [fetchTime, setFetchTime] = useState(0);
   const [totalDocs, setTotalDocs] = useState(0);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [searchParams] = useSearchParams();
   const query = searchParams.get("query") ?? "";
@@ -42,13 +43,19 @@ function SearchResults() {
         setTotalPages(
           Math.ceil(response.data.results.length / RESULTS_PER_PAGE),
         );
+
+        if (errorMessage) {
+          setErrorMessage(null);
+        }
       } catch (error) {
         console.log("Error from Fastapi");
+        setErrorMessage("Error loading your request");
+      } finally {
+        setLoading(false);
+        const endTime = performance.now();
+        const duration = (endTime - startTime) / 1000;
+        setFetchTime(Math.max(duration - queryTime, 0));
       }
-
-      setLoading(false);
-      const endTime = performance.now();
-      setFetchTime((endTime - startTime) / 1000 - queryTime);
     };
 
     if (query) {
@@ -123,6 +130,9 @@ function SearchResults() {
                 </>
               ) : (
                 <p className="text-center xl:text-left">No results found</p>
+              )}
+              {errorMessage && (
+                <p className="text-center xl:text-left">{errorMessage}</p>
               )}
             </div>
             <div className="w-80 h-auto hidden xl:block shrink-0">
