@@ -31,7 +31,7 @@ function SearchBar({ callback }: SearchBarProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col justify-center gap-3"
+      className="flex flex-col justify-center gap-3 mb-4"
     >
       <div className="flex h-12 sm:h-14 gap-0">
         <input

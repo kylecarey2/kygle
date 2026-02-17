@@ -19,6 +19,7 @@ function App() {
         <div className="w-full max-w-2xl justify-center text-center">
           <h1 className="mb-4 text-7xl sm:text-9xl overflow-hidden font-extrabold text-white">KYGLE</h1>
           <SearchBar callback={(query: string) => handleSearch(query)} />
+          <a className="text-white underline" href="/what">Not sure what to search?</a>
         </div>
       </div>
       <Footer />

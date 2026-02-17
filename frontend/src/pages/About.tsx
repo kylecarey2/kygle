@@ -14,9 +14,9 @@ function About() {
 
   return (
     <>
-      <h1 className="text-white text-4xl font-extrabold text-center block sm:hidden bg-gray-900">
-        <a className="mt-4" href="/">KYGLE</a>
-      </h1>
+      <div className="text-white text-4xl font-extrabold text-center block sm:hidden bg-gray-900 pt-4">
+        <a className="mt-4 pt-4" href="/">KYGLE</a>
+      </div>
       <div className="py-2 sm:py-4 px-4 sticky top-0 bg-gray-900 flex flex-row items-center justify-center md:justify-between border-b-2 border-gray-500 text-white">
         <div className="md:ml-20 flex flex-row items-center overflow-hidden ">
           <a className="text-white hidden sm:block" href="/">
