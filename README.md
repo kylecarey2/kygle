@@ -1,11 +1,11 @@
-# Search Engine
+# Kygle
 
 A full-stack search engine application with a FastAPI backend and React TypeScript frontend. This project implements modern search algorithms including BM25 ranking, PageRank scoring, and text processing to provide fast, relevant search results.
 
 ## Project Structure
 
 ```
-├── backend/                 # FastAPI search engine backend
+├── backend/                # FastAPI search engine backend
 │   ├── main.py             # FastAPI application entry point
 │   ├── search_engine.py    # Core search engine with BM25 & PageRank
 │   ├── text_processor.py   # Text tokenization and processing
