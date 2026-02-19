@@ -34,7 +34,7 @@ function SearchResults() {
 
       try {
         const response = await axios.get(
-          `http://localhost:8000/search?query=${query}`,
+          `/api/search?query=${query}`,
         );
         setResults(response.data.results);
         setQueryTime(response.data.elapsed_time);

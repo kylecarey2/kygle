@@ -1,3 +1,5 @@
+import os
+
 # Configuration values
 # BM25
 BM25_K = 1.2
@@ -19,3 +21,6 @@ URL_KEYWORD_BOOST_LEN_FACTOR = 5.0
 # Search Limits
 INTERSECTION_CANDIDATES_LIMIT = 5000
 ROUGH_TOP_CANDIDATES_FOR_TITLE_SCORING = 500
+
+# Database
+DATABASE_URL = os.getenv("DATABASE_URL", "/app/data/database.db");
