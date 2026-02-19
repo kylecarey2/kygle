@@ -2,7 +2,7 @@
 A full-stack web search application that queries a 1.1 million page index using BM25, PageRank, and custom heuristics. Built with FastAPI (backend), React (frontend), and SQLite. This project was built to learn how search systems work. Data crawled with my custom built [crawler](https://github.com/kylecarey2/kygle-crawler).
 
 # Demo
-You can try Kygle yourself at: [kygle.xyz]()
+You can try Kygle yourself at: [kygle.xyz](https://kygle.xyz)
 ![Video demo](/public/demo.gif)
 
 # Features
@@ -74,6 +74,7 @@ The frontend will be available at ```http://localhost:5173```
 - Server side pagination
 - Advanced search
   - fuzzy search, query suggestions, phrase search, and boolean search
+- Snippet generation (would require changes on crawler side too)
 - Better UI
 - Logging & Testing
 - Faster query speed
