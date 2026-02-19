@@ -1,216 +1,85 @@
-# Kygle
+# Kygle - Web Search Engine
+A full-stack web search application that queries a 1.1 million page index using BM25, PageRank, and custom heuristics. Built with FastAPI (backend), React (frontend), and SQLite. This project was built to learn how search systems work. Data crawled with my custom built [crawler](https://github.com/kylecarey2/kygle-crawler).
 
-A full-stack search engine application with a FastAPI backend and React TypeScript frontend. This project implements modern search algorithms including BM25 ranking, PageRank scoring, and text processing to provide fast, relevant search results.
+# Demo
+You can try Kygle yourself at: [kygle.xyz]()
+![Video demo](/public/demo.gif)
 
-## Project Structure
+# Features
+- Searching across a 1.1million page index crawled Feb 6-8, 2026
+- Ranking using BM25 + PageRank + Title/URL heuristics
+- Modern and reactive UI written in React
+- Python backend in FastAPI
 
-```
-├── backend/                # FastAPI search engine backend
-│   ├── main.py             # FastAPI application entry point
-│   ├── search_engine.py    # Core search engine with BM25 & PageRank
-│   ├── text_processor.py   # Text tokenization and processing
-│   ├── pagerank.py         # PageRank algorithm implementation
-│   ├── database.py         # SQLite database interface
-│   ├── config.py           # Configuration constants
-│   └── requirements.txt    # Python dependencies
-│
-└── frontend/               # React TypeScript frontend
-    ├── src/
-    │   ├── main.tsx        # React application entry point
-    │   ├── index.css       # Global styles
-    │   ├── components/     # Reusable React components
-    │   │   ├── SearchBar.tsx
-    │   │   ├── ResultCard.tsx
-    │   │   ├── Pagination.tsx
-    │   │   ├── HeaderSearch.tsx
-    │   │   ├── Footer.tsx
-    │   │   └── Loader.tsx
-    │   └── pages/          # Page components
-    │       ├── StartPage.tsx
-    │       ├── SearchResults.tsx
-    │       ├── About.tsx
-    │       ├── WhatToSearch.tsx
-    │       └── NotFound.tsx
-    ├── package.json        # Node.js dependencies and scripts
-    ├── tsconfig.json       # TypeScript configuration
-    ├── vite.config.ts      # Vite bundler configuration
-    └── eslint.config.js    # ESLint configuration
-```
+# Screenshots
+![Home screen](/public/home.png)
+![Results screen](/public/results.png)
+![Flow chart](/public/flow-chart.png)
 
-## Features
+# How it Works
+The database is populated from the crawler (you can learn about that [here](https://github.com/kylecarey2/kygle-crawler/blob/main/README.md)) which is then connected by the Python backend. FastAPI is used to expose a search endpoint to the React frontend. The React frontend can then send a request to the FastAPI search endpoint whenever a user searches.
 
-- **BM25 Ranking**: Implements the BM25 algorithm for relevance scoring
-- **PageRank Scoring**: Incorporates PageRank to determine page importance
-- **Fast Search**: SQLite with memory-mapped files for high-performance queries
-- **URL & Title Scoring**: Special weighting for domain and title matches
-- **Responsive UI**: Modern React frontend with Tailwind CSS styling
-- **Type-Safe**: Full TypeScript implementation in frontend
-- **Pagination**: Search results are paginated for better UX
+## Ranking
+A combination of the BM25 algorithm and PageRank scoring makes up the majority of the score weighting. Kygle also checks the title and the url for if it matches the query to return more relevant results. Kygle first does a "rough" ranking of the first 5,000 results based on BM25, PageRank, and URL score to narrow down to the top 500 results before the expensive title ranking.
 
-## Technology Stack
+# Tech Stack
+I've mentioned it a few times already, but:
+- Backend: Python
+  - FastAPI/uvicorn, sqlite3, and pystemmer
+- Frontend: React + Typescript + TailwindCSS
+  - React Router for routing and axios for requests
+- Storage: SQLite3  (inverted index + PageRank scores)
 
-### Backend
-- **Framework**: FastAPI
-- **Server**: Uvicorn
-- **Database**: SQLite3
-- **Text Processing**: pystemmer (Porter Stemmer)
-- **Language**: Python 3
+# Running Locally
+For this to work, ensure that you have a database that has been populated by the crawler and you've cloned this repository. 
 
-### Frontend
-- **Framework**: React 19
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **Build Tool**: Vite
-- **HTTP Client**: Axios
-- **Router**: React Router 7
-- **Linter**: ESLint
+## Prerequisites
+- Python 3.10+
+- pip
+- Node 22+
+- npm/yarn
 
-## Installation
-
-### Prerequisites
-- Python 3.8+ (for backend)
-- Node.js 16+ (for frontend)
-- npm or yarn (for frontend package management)
-
-### Backend Setup
-
-1. Navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
-
-2. Create and activate a virtual environment:
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
-
-3. Install Python dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-### Frontend Setup
-
-1. Navigate to the frontend directory:
-   ```bash
-   cd frontend
-   ```
-
-2. Install Node.js dependencies:
-   ```bash
-   npm install
-   ```
-
-## Running the Application
-
-### Start the Backend Server
-
+## Setup
+Setup the backend:
 ```bash
 cd backend
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-python main.py
+python -m venv venv
+source venv/bin/activate    # On Windows: venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-The API will be available at `http://localhost:8000`
+Setup the frontend:
+```bash
+cd frontend
+npm run install
+```
 
-### Start the Frontend Development Server
+## Running the Application
+For the backend:
+```bash
+cd backend
+source venv/bin/activate    # On Windows: venv\Scripts\activate
+python main.py
+```
+The API will be available at ```http://localhost:8000```
 
-In a separate terminal:
-
+In a separate terminal for the frontend:
 ```bash
 cd frontend
 npm run dev
 ```
+The frontend will be available at ```http://localhost:5173```
 
-The frontend will be available at `http://localhost:5173`
+# Future Improvements
+- Server side pagination
+- Advanced search
+  - fuzzy search, query suggestions, phrase search, and boolean search
+- Better UI
+- Logging & Testing
+- Faster query speed
 
-### Production Build
+# Acknowledgements
+As previously mentioned, this project was built on top of the crawler that I built. I built this search engine as a useful application for the crawler. Therefore, this project is not as "sophisticated" as it could be (I probably would use elasticsearch or similar if I needed this to be more powerful). That said, I am super happy with how this project turned out as it is quite extensive and I learned a lot. 
 
-**Frontend:**
-```bash
-cd frontend
-npm run build
-```
-
-This creates an optimized production build in the `dist/` directory.
-
-## API Endpoints
-
-### `GET /`
-Returns the health status of the API.
-
-**Response:**
-```json
-{
-  "Status": "Working"
-}
-```
-
-### `GET /search?query=<search_query>`
-Performs a search and returns ranked results.
-
-**Parameters:**
-- `query` (string, required): The search query
-
-**Response:**
-```json
-{
-  "elapsed_time": 0.045,
-  "total_docs": 1500,
-  "count": 10,
-  "results": [
-    {
-      "title": "Result Title",
-      "url": "https://example.com",
-      "snippet": "Relevant excerpt from the page...",
-      "score": 24.5
-    }
-  ]
-}
-```
-
-## Configuration
-
-Backend configuration is managed in [backend/config.py](backend/config.py):
-
-- `BM25_K`: BM25 k parameter (default: 1.2) - controls term frequency saturation
-- `BM25_B`: BM25 b parameter (default: 0.75) - controls length normalization
-- `URL_KEYWORD_BOOST_LEN_FACTOR`: Factor for URL keyword weighting
-
-## How It Works
-
-### Search Algorithm
-
-1. **Text Processing**: Query is tokenized and stemmed using Porter Stemmer
-2. **Term Lookup**: Terms are looked up in the database index
-3. **BM25 Scoring**: Documents are ranked using the BM25 algorithm considering:
-   - Term frequency in documents
-   - Inverse document frequency
-   - Document length normalization
-4. **PageRank Boost**: Results are re-ranked considering PageRank scores
-5. **Title & URL Scoring**: Additional boost for matches in titles and domain names
-6. **Result Compilation**: Top results are formatted with snippets and metadata
-
-### Database Structure
-
-The SQLite database contains:
-- **Terms**: Indexed terms with unique IDs
-- **Documents**: Web pages with metadata (title, URL, length)
-- **Postings**: Inverted index mapping terms to documents with term frequency
-- **PageRank**: Pre-computed PageRank scores for each document
-
-## License
-
-This project is licensed under the MIT License
-
-## Future Improvements
-
-- [ ] Implement caching layer for frequent queries
-- [ ] Support for advanced query syntax (boolean operators, phrases)
-- [ ] ML-based query expansion and spell correction
-- [ ] Add ability to tweak ranking weights client side
-
-## Support
-
-For issues, questions, or suggestions, please open an issue on the repository.
+# License
+MIT License
