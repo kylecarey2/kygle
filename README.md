@@ -3,6 +3,8 @@ A full-stack web search application that queries a 1.1 million page index using 
 
 # Demo
 You can try Kygle yourself at: [kygle.xyz](https://kygle.xyz)
+
+
 ![Video demo](/public/demo.gif)
 
 # Features
@@ -13,7 +15,9 @@ You can try Kygle yourself at: [kygle.xyz](https://kygle.xyz)
 
 # Screenshots
 ![Home screen](/public/home.png)
+
 ![Results screen](/public/results.png)
+
 ![Flow chart](/public/flow-chart.png)
 
 # How it Works
