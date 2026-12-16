@@ -31,44 +31,42 @@ I've mentioned it a few times already, but:
 - Storage: SQLite3  (inverted index + PageRank scores)
 
 # Running Locally
-For this to work, ensure that you have a database that has been populated by the crawler and you've cloned this repository. 
 
-## Prerequisites
-- Python 3.10+
-- pip
-- Node 22+
-- npm/yarn
+Put a SQLite index populated by the [Kygle crawler](https://github.com/kylecarey2/kygle-crawler) at `backend/data/database.db`. Both local workflows use this file. SQLite may need to create WAL sidecar files alongside it, so keep `backend/data` writable.
 
-## Setup
-Setup the backend:
+## Native development
+
+Use Python 3.10+ and Node.js 22.12+ with npm. From the repository root, start the backend in one terminal.
+
 ```bash
 cd backend
 python -m venv venv
-source venv/bin/activate    # On Windows: venv\Scripts\activate
+source venv/bin/activate
 pip install -r requirements.txt
+python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Setup the frontend:
+On Windows PowerShell, use `.\venv\Scripts\Activate.ps1` to activate the virtual environment.
+
+From the repository root in a second terminal, start the frontend.
+
 ```bash
 cd frontend
-npm run install
-```
-
-## Running the Application
-For the backend:
-```bash
-cd backend
-source venv/bin/activate    # On Windows: venv\Scripts\activate
-python main.py
-```
-The API will be available at ```http://localhost:8000```
-
-In a separate terminal for the frontend:
-```bash
-cd frontend
+npm ci
 npm run dev
 ```
-The frontend will be available at ```http://localhost:5173```
+
+Open `http://localhost:5173`. Vite forwards `/api` requests to the backend on port 8000.
+
+## Docker Compose
+
+Use Docker Compose v2.30 or newer. From the repository root, run:
+
+```bash
+docker compose up -d --build --wait
+```
+
+Open `http://localhost:8080`. Compose checks the backend during startup and stops probing once it responds. To stop the stack, run `docker compose down`.
 
 # Future Improvements
 - Server side pagination
