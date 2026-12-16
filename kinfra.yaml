@@ -1,0 +1,12 @@
+name: kygle
+branch: main
+compose: compose.yaml
+network:
+  proxies:
+    - domain: kygle.xyz
+      service: frontend
+      port: 80
+    - domain: kygle.xyz
+      service: backend
+      port: 8000
+      path: /api

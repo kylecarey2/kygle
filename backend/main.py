@@ -3,14 +3,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from search_engine import SearchEngine
 from pydantic import BaseModel
 from time import perf_counter
-from text_processor import TextProcessor
 
-app = FastAPI()
+app = FastAPI(openapi_url=None)
 
-# Middleware for React
+# Middleware for CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=["*"],  # Update this in production to your domain(s)
     allow_methods=["GET"],
     allow_headers=["*"]
 )
@@ -23,11 +22,11 @@ class SearchResponse(BaseModel):
     count: int
     results: list
 
-@app.get("/")
-def read_root():
-    return {"Status": "Working"}
+@app.get("/status")
+def status():
+    return {"status": "ok"}
 
-@app.get("/search", response_model=SearchResponse)
+@app.get("/api/search", response_model=SearchResponse)
 def search_endpoint(query: str):
     start = perf_counter()
     results = engine.search(query)

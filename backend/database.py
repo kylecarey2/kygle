@@ -8,7 +8,6 @@ class Database:
         self.connection.row_factory = sqlite3.Row
         
         self.connection.execute("PRAGMA mmap_size=8589934592;") # map 8gb in RAM
-        self.connection.execute("PRAGMA journal_mode=WAL;")
         
         # Cache global stats
         self.total_docs = self._get_total_docs()

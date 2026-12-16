@@ -1,0 +1,10 @@
+services:
+  frontend:
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./frontend/nginx-local.conf:/etc/nginx/kygle/local.conf:ro
+    depends_on:
+      backend:
+        condition: service_started
+        restart: true

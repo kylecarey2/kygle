@@ -6,7 +6,7 @@ import config
 
 class SearchEngine:
     def __init__(self):
-        self.db = Database("./database.db")
+        self.db = Database(config.DATABASE_URL)
         self.processor = TextProcessor()
         
         # BM25 constants
