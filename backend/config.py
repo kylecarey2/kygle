@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 # Configuration values
 # BM25
@@ -23,4 +24,4 @@ INTERSECTION_CANDIDATES_LIMIT = 5000
 ROUGH_TOP_CANDIDATES_FOR_TITLE_SCORING = 500
 
 # Database
-DATABASE_URL = os.getenv("DATABASE_URL", "/app/data/database.db");
+DATABASE_URL = os.getenv("DATABASE_URL", str(Path(__file__).parent / "data" / "database.db"))

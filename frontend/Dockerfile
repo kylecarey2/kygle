@@ -1,4 +1,4 @@
-FROM node:22-alpine as build
+FROM node:22-alpine AS build
 
 WORKDIR /app
 
@@ -20,7 +20,7 @@ FROM nginx:alpine
 # Copy built frontend
 COPY --from=build /app/dist /usr/share/nginx/html
 
-# Use default nginx config (nginx will serve static files)
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
 
 CMD ["nginx", "-g", "daemon off;"]

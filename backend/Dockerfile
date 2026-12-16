@@ -1,6 +1,7 @@
 FROM python:3.11-slim
 
 WORKDIR /app
+ENV DATABASE_URL=/app/data/database.db
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \

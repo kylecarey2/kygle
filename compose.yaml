@@ -1,0 +1,22 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      # SQLite opens the index read-only but needs directory access to create WAL sidecars.
+      - "${KINFRA_DATA_DIR:-./backend/data}:/app/data"
+    restart: unless-stopped
+    post_start:
+      - command: >-
+          curl --fail --silent --show-error --output /dev/null
+          --retry 55 --retry-delay 1 --retry-connrefused --retry-max-time 55
+          --max-time 2 http://127.0.0.1:8000/status
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped

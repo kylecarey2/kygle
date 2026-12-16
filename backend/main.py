@@ -3,9 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from search_engine import SearchEngine
 from pydantic import BaseModel
 from time import perf_counter
-from text_processor import TextProcessor
 
-app = FastAPI()
+app = FastAPI(openapi_url=None)
 
 # Middleware for CORS
 app.add_middleware(
@@ -23,11 +22,11 @@ class SearchResponse(BaseModel):
     count: int
     results: list
 
-@app.get("/")
-def read_root():
-    return {"Status": "Working"}
+@app.get("/status")
+def status():
+    return {"status": "ok"}
 
-@app.get("/search", response_model=SearchResponse)
+@app.get("/api/search", response_model=SearchResponse)
 def search_endpoint(query: str):
     start = perf_counter()
     results = engine.search(query)

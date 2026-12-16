@@ -6,8 +6,10 @@ __pycache__/
 venv/
 env/
 .env
+.env.*
 .git/
 .gitignore
 README.md
 .pytest_cache/
-*.db
+*.db*
+data/
